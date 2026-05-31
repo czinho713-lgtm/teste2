@@ -1,0 +1,2600 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestão · Sítio Colônia Nova</title>
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#14321a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Colônia Nova">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.16/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    :root {
+      --green-950: #0a1a0d;
+      --green-900: #14321a;
+      --green-800: #1e4d28;
+      --green-700: #256030;
+      --green-600: #2d7a3a;
+      --green-500: #3a9e4a;
+      --green-400: #5bba6a;
+      --green-300: #84cf90;
+      --green-200: #b6e4bc;
+      --green-100: #dff2e2;
+      --green-50:  #f2fbf3;
+
+      --amber-600: #b45309;
+      --amber-500: #d97706;
+      --amber-400: #f59e0b;
+      --amber-100: #fef3c7;
+      --amber-50:  #fffbeb;
+
+      --red-600: #dc2626;
+      --red-100: #fee2e2;
+      --red-50:  #fef2f2;
+
+      --blue-600: #2563eb;
+      --blue-100: #dbeafe;
+      --blue-50:  #eff6ff;
+
+      --neutral-950: #0a0a0a;
+      --neutral-900: #171717;
+      --neutral-800: #262626;
+      --neutral-700: #404040;
+      --neutral-600: #525252;
+      --neutral-500: #737373;
+      --neutral-400: #a3a3a3;
+      --neutral-300: #d4d4d4;
+      --neutral-200: #e5e5e5;
+      --neutral-100: #f5f5f5;
+      --neutral-50:  #fafafa;
+
+      --sidebar-w: 240px;
+      --header-h: 0px;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-xl: 20px;
+
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.06), 0 1px 3px rgba(0,0,0,.08);
+      --shadow-md: 0 4px 6px rgba(0,0,0,.05), 0 2px 4px rgba(0,0,0,.06);
+      --shadow-lg: 0 10px 15px rgba(0,0,0,.06), 0 4px 6px rgba(0,0,0,.05);
+      --shadow-inset: inset 0 1px 2px rgba(0,0,0,.06);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--neutral-100);
+      color: var(--neutral-900);
+      display: flex;
+      min-height: 100vh;
+      font-size: 14px;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-height: 100vh;
+      background: var(--green-900);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 100;
+      box-shadow: 2px 0 12px rgba(0,0,0,.18);
+    }
+
+    .sidebar-logo {
+      padding: 22px 20px 16px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .sidebar-logo .farm-icon {
+      width: 38px; height: 38px;
+      background: var(--green-600);
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.25);
+    }
+
+    .sidebar-logo .farm-icon svg { width: 22px; height: 22px; fill: white; }
+
+    .sidebar-logo h1 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--green-100);
+      line-height: 1.3;
+      letter-spacing: .01em;
+    }
+
+    .sidebar-logo p {
+      font-size: 11px;
+      color: var(--green-300);
+      margin-top: 1px;
+    }
+
+    .sidebar-nav { padding: 12px 10px; flex: 1; overflow-y: auto; }
+
+    .nav-section-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--green-400);
+      padding: 8px 10px 4px;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 9px 12px;
+      border: none;
+      background: transparent;
+      color: var(--green-200);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 400;
+      transition: background .15s, color .15s;
+      text-align: left;
+      margin-bottom: 2px;
+    }
+
+    .nav-btn svg { width: 18px; height: 18px; flex-shrink: 0; opacity: .7; transition: opacity .15s; }
+
+    .nav-btn:hover { background: rgba(255,255,255,.07); color: white; }
+    .nav-btn:hover svg { opacity: 1; }
+
+    .nav-btn.active {
+      background: var(--green-700);
+      color: white;
+      font-weight: 500;
+    }
+    .nav-btn.active svg { opacity: 1; }
+
+    .sidebar-footer {
+      padding: 14px 16px;
+      border-top: 1px solid rgba(255,255,255,.08);
+    }
+
+    .sidebar-footer p {
+      font-size: 11px;
+      color: var(--green-400);
+      line-height: 1.5;
+    }
+
+    .pwa-install-btn {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 9px 12px;
+      margin-top: 10px;
+      border: 1px solid rgba(255,255,255,.15);
+      background: rgba(255,255,255,.07);
+      color: var(--green-100);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      transition: background .15s;
+    }
+    .pwa-install-btn:hover { background: rgba(255,255,255,.14); }
+    .pwa-install-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    /* ── MAIN ── */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .page-header {
+      background: white;
+      border-bottom: 1px solid var(--neutral-200);
+      padding: 20px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .page-header-left h2 {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--neutral-900);
+    }
+
+    .page-header-left p {
+      font-size: 12px;
+      color: var(--neutral-500);
+      margin-top: 1px;
+    }
+
+    .header-actions { display: flex; gap: 8px; }
+
+    .content { padding: 28px 32px; flex: 1; }
+
+    /* ── SECTIONS ── */
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* ── STAT CARDS ── */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background: white;
+      border: 1px solid var(--neutral-200);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+      transition: box-shadow .2s, transform .2s;
+    }
+
+    .stat-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-1px);
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+
+    .stat-card.green::before { background: var(--green-500); }
+    .stat-card.amber::before { background: var(--amber-400); }
+    .stat-card.blue::before  { background: var(--blue-600); }
+    .stat-card.red::before   { background: var(--red-600); }
+
+    .stat-icon {
+      width: 36px; height: 36px;
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .stat-icon.green { background: var(--green-100); }
+    .stat-icon.amber { background: var(--amber-100); }
+    .stat-icon.blue  { background: var(--blue-100); }
+    .stat-icon.red   { background: var(--red-100); }
+
+    .stat-icon svg { width: 18px; height: 18px; }
+    .stat-icon.green svg { stroke: var(--green-700); }
+    .stat-icon.amber svg { stroke: var(--amber-600); }
+    .stat-icon.blue svg  { stroke: var(--blue-600); }
+    .stat-icon.red svg   { stroke: var(--red-600); }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--neutral-500);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--neutral-900);
+      font-family: 'DM Mono', monospace;
+    }
+
+    .stat-sub {
+      font-size: 11px;
+      color: var(--neutral-400);
+      margin-top: 3px;
+    }
+
+    /* ── CHART CARDS ── */
+    .chart-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .chart-card {
+      background: white;
+      border: 1px solid var(--neutral-200);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chart-card h3 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--neutral-700);
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .chart-card canvas { max-height: 200px; }
+
+    /* ── CARD PANEL (form+table) ── */
+    .panel {
+      background: white;
+      border: 1px solid var(--neutral-200);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .panel-header {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--neutral-100);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--neutral-50);
+    }
+
+    .panel-header h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--neutral-800);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-header h3 svg { width: 16px; height: 16px; stroke: var(--green-600); }
+
+    .panel-body { padding: 22px; }
+
+    /* ── FORM ── */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .form-full { grid-column: 1 / -1; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+
+    label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--neutral-600);
+      letter-spacing: .01em;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid var(--neutral-200);
+      border-radius: var(--radius-sm);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      color: var(--neutral-900);
+      background: white;
+      transition: border-color .15s, box-shadow .15s;
+      outline: none;
+      box-shadow: var(--shadow-inset);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--green-500);
+      box-shadow: 0 0 0 3px rgba(58,158,74,.12);
+    }
+
+    input[readonly] {
+      background: var(--neutral-50);
+      color: var(--neutral-500);
+      cursor: not-allowed;
+    }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 18px;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all .15s;
+      text-decoration: none;
+    }
+
+    .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+    .btn-primary {
+      background: var(--green-700);
+      color: white;
+      box-shadow: 0 1px 3px rgba(37,96,48,.3), inset 0 1px 0 rgba(255,255,255,.12);
+    }
+
+    .btn-primary:hover {
+      background: var(--green-800);
+      box-shadow: 0 2px 6px rgba(37,96,48,.35), inset 0 1px 0 rgba(255,255,255,.1);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active { transform: translateY(0); box-shadow: var(--shadow-inset); }
+
+    .btn-secondary {
+      background: white;
+      color: var(--neutral-700);
+      border: 1.5px solid var(--neutral-200);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-secondary:hover {
+      background: var(--neutral-50);
+      border-color: var(--neutral-300);
+    }
+
+    .btn-danger {
+      background: var(--red-600);
+      color: white;
+      box-shadow: 0 1px 3px rgba(220,38,38,.25);
+    }
+
+    .btn-danger:hover { background: #b91c1c; }
+
+    .btn-blue {
+      background: var(--blue-600);
+      color: white;
+      box-shadow: 0 1px 3px rgba(37,99,235,.25);
+    }
+
+    .btn-blue:hover { background: #1d4ed8; }
+
+    .btn-amber {
+      background: var(--amber-500);
+      color: white;
+      box-shadow: 0 1px 3px rgba(217,119,6,.25);
+    }
+
+    .btn-amber:hover { background: var(--amber-600); }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 5px;
+    }
+
+    .btn-icon {
+      width: 32px; height: 32px;
+      padding: 0;
+      border-radius: var(--radius-sm);
+      justify-content: center;
+    }
+
+    .btn-icon svg { width: 15px; height: 15px; }
+
+    /* ── SUBPANEL (produtos/tratamentos) ── */
+    .subpanel {
+      background: var(--green-50);
+      border: 1px solid var(--green-200);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-top: 10px;
+    }
+
+    .subpanel h4 {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--green-800);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .subpanel h4 svg { width: 14px; height: 14px; stroke: var(--green-600); }
+
+    .item-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: white;
+      border: 1px solid var(--green-200);
+      border-radius: 20px;
+      padding: 4px 10px 4px 12px;
+      font-size: 12px;
+      color: var(--green-800);
+      margin: 3px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chip-remove {
+      width: 16px; height: 16px;
+      background: var(--green-200);
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--green-700);
+      font-size: 12px;
+      line-height: 1;
+      transition: background .1s;
+    }
+
+    .chip-remove:hover { background: var(--red-100); color: var(--red-600); }
+
+    .chips-container { min-height: 32px; margin-bottom: 12px; }
+
+    /* ── TABLE ── */
+    .table-toolbar {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--neutral-100);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--neutral-50);
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: white;
+      border: 1.5px solid var(--neutral-200);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      flex: 1;
+      max-width: 320px;
+      transition: border-color .15s;
+    }
+
+    .search-box:focus-within { border-color: var(--green-500); }
+
+    .search-box svg { width: 14px; height: 14px; stroke: var(--neutral-400); flex-shrink: 0; }
+
+    .search-box input {
+      border: none;
+      padding: 0;
+      background: transparent;
+      font-size: 13px;
+      box-shadow: none;
+      outline: none;
+      width: 100%;
+    }
+
+    .filter-select {
+      padding: 7px 12px;
+      border: 1.5px solid var(--neutral-200);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      background: white;
+      cursor: pointer;
+      min-width: 140px;
+      box-shadow: none;
+    }
+
+    .table-wrapper { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    thead tr {
+      background: var(--neutral-50);
+    }
+
+    th {
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--neutral-500);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      border-bottom: 1px solid var(--neutral-200);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--neutral-100);
+      color: var(--neutral-800);
+      vertical-align: middle;
+    }
+
+    tbody tr { transition: background .1s; }
+    tbody tr:hover { background: var(--green-50); }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .td-mono {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      color: var(--neutral-700);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .badge-green { background: var(--green-100); color: var(--green-800); }
+    .badge-amber { background: var(--amber-100); color: var(--amber-600); }
+    .badge-blue  { background: var(--blue-100);  color: var(--blue-600);  }
+    .badge-red   { background: var(--red-100);   color: var(--red-600);   }
+
+    .action-cell { display: flex; gap: 6px; align-items: center; }
+
+    /* ── CHECKBOX ── */
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 0;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 16px; height: 16px;
+      accent-color: var(--green-600);
+      cursor: pointer;
+    }
+
+    .check-row label {
+      font-size: 13px;
+      color: var(--neutral-700);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    /* ── TOTALIZADOR ── */
+    .total-row {
+      background: var(--green-50);
+      padding: 12px 20px;
+      border-top: 1px solid var(--green-200);
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .total-item { font-size: 12px; color: var(--neutral-600); }
+    .total-item strong { color: var(--green-800); font-weight: 600; font-family: 'DM Mono', monospace; }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--neutral-400);
+    }
+
+    .empty-state svg { width: 40px; height: 40px; margin: 0 auto 12px; stroke: var(--neutral-300); display: block; }
+    .empty-state p { font-size: 13px; }
+
+    /* ── FORM SEPARATOR ── */
+    .form-sep {
+      height: 1px;
+      background: var(--neutral-100);
+      margin: 18px 0;
+      grid-column: 1 / -1;
+    }
+
+    /* ── DASHBOARD SPECIAL ── */
+    .dashboard-welcome {
+      background: linear-gradient(135deg, var(--green-800) 0%, var(--green-600) 100%);
+      border-radius: var(--radius-xl);
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .dashboard-welcome h2 { font-size: 22px; font-weight: 600; margin-bottom: 6px; }
+    .dashboard-welcome p  { font-size: 13px; opacity: .8; }
+
+    .dashboard-welcome .farm-big-icon {
+      width: 64px; height: 64px;
+      background: rgba(255,255,255,.15);
+      border-radius: var(--radius-xl);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .dashboard-welcome .farm-big-icon svg { width: 36px; height: 36px; fill: rgba(255,255,255,.9); }
+
+    /* scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--neutral-300); border-radius: 99px; }
+
+    /* ── DASH FILTER BAR ── */
+    .dash-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: white;
+      border: 1px solid var(--neutral-200);
+      border-radius: var(--radius-lg);
+      padding: 12px 18px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+      flex-wrap: wrap;
+    }
+
+    .dash-filter-select {
+      padding: 7px 12px;
+      border: 1.5px solid var(--neutral-200);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      background: var(--neutral-50);
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--neutral-800);
+      min-width: 160px;
+      transition: border-color .15s;
+    }
+    .dash-filter-select:focus { outline: none; border-color: var(--green-500); }
+
+    /* ── KPI GRID ── */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: white;
+      border: 1px solid var(--neutral-200);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+      transition: transform .2s, box-shadow .2s;
+      cursor: default;
+    }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      border-radius: 4px 4px 0 0;
+    }
+    .kpi-card.kpi-green::before  { background: linear-gradient(90deg, var(--green-500), var(--green-300)); }
+    .kpi-card.kpi-amber::before  { background: linear-gradient(90deg, var(--amber-500), var(--amber-400)); }
+    .kpi-card.kpi-red::before    { background: linear-gradient(90deg, var(--red-600), #f87171); }
+    .kpi-card.kpi-blue::before   { background: linear-gradient(90deg, var(--blue-600), #60a5fa); }
+    .kpi-card.kpi-purple::before { background: linear-gradient(90deg, #7c3aed, #a78bfa); }
+    .kpi-card.kpi-teal::before   { background: linear-gradient(90deg, #0d9488, #2dd4bf); }
+
+    .kpi-icon {
+      width: 40px; height: 40px;
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 14px;
+      font-size: 18px;
+    }
+    .kpi-card.kpi-green  .kpi-icon { background: var(--green-100); }
+    .kpi-card.kpi-amber  .kpi-icon { background: var(--amber-100); }
+    .kpi-card.kpi-red    .kpi-icon { background: var(--red-100); }
+    .kpi-card.kpi-blue   .kpi-icon { background: var(--blue-100); }
+    .kpi-card.kpi-purple .kpi-icon { background: #ede9fe; }
+    .kpi-card.kpi-teal   .kpi-icon { background: #ccfbf1; }
+
+    .kpi-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--neutral-500);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 6px;
+    }
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--neutral-900);
+      font-family: 'DM Mono', monospace;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .kpi-value.kpi-mono-sm { font-size: 20px; }
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--neutral-400);
+    }
+    .kpi-trend {
+      position: absolute;
+      top: 16px; right: 16px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 20px;
+    }
+    .kpi-trend.up   { background: var(--green-100);  color: var(--green-700); }
+    .kpi-trend.down { background: var(--red-100);    color: var(--red-600); }
+    .kpi-trend.neu  { background: var(--neutral-100); color: var(--neutral-600); }
+
+    /* ── ALERTAS ── */
+    .alerts-panel {
+      background: white;
+      border: 1px solid #fcd34d;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 20px;
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, .1);
+    }
+    .alerts-header {
+      padding: 14px 20px;
+      background: #fffbeb;
+      border-bottom: 1px solid #fcd34d;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--neutral-800);
+    }
+    .alerts-list { padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+    .alert-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .alert-item.alert-warn  { background: #fffbeb; border-left: 3px solid var(--amber-400); }
+    .alert-item.alert-info  { background: var(--blue-50); border-left: 3px solid var(--blue-600); }
+    .alert-item.alert-crit  { background: var(--red-50); border-left: 3px solid var(--red-600); }
+    .alert-item .alert-icon { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+    .alert-item strong { display: block; color: var(--neutral-800); font-weight: 600; margin-bottom: 1px; }
+    .alert-item span { color: var(--neutral-500); }
+
+    /* ── EVOLUÇÃO TABS ── */
+    .dash-tab {
+      padding: 5px 14px;
+      border: 1.5px solid var(--neutral-200);
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      background: white;
+      color: var(--neutral-600);
+      font-family: 'DM Sans', sans-serif;
+      transition: all .15s;
+    }
+    .dash-tab:hover { border-color: var(--green-400); color: var(--green-700); }
+    .dash-tab.active { background: var(--green-700); color: white; border-color: var(--green-700); }
+
+    /* ── MAPA TALHÕES ── */
+    .talhao-map {
+      width: 100%;
+      min-height: 200px;
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-content: flex-start;
+      padding: 8px 0;
+    }
+    .talhao-block {
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 8px;
+      cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+      border: 2px solid transparent;
+      position: relative;
+      overflow: hidden;
+    }
+    .talhao-block:hover { transform: scale(1.04); box-shadow: var(--shadow-md); }
+    .talhao-block .t-name { font-size: 11px; font-weight: 700; color: white; text-shadow: 0 1px 2px rgba(0,0,0,.3); }
+    .talhao-block .t-val  { font-size: 13px; font-weight: 700; color: white; text-shadow: 0 1px 2px rgba(0,0,0,.3); margin-top: 4px; font-family: 'DM Mono', monospace; }
+    .talhao-block .t-sub  { font-size: 9px; color: rgba(255,255,255,.75); margin-top: 2px; }
+    .talhao-empty { padding: 40px; text-align: center; color: var(--neutral-400); font-size: 13px; width: 100%; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════ SIDEBAR ═══════════ -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="farm-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V11"/><path d="M7 7c0 0 0-5 5-5s5 5 5 5-2 3-5 3-5-3-5-3z"/><path d="M12 11c0 0-5 0-7 4"/><path d="M12 11c0 0 5 0 7 4"/></svg>
+    </div>
+    <h1>Sítio Colônia Nova</h1>
+    <p>Gestão de Fazenda</p>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Painel</div>
+    <button class="nav-btn active" onclick="showSection('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </button>
+
+    <div class="nav-section-label" style="margin-top:8px;">Registros</div>
+    <button class="nav-btn" onclick="showSection('atividades')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+      Atividades
+    </button>
+    <button class="nav-btn" onclick="showSection('colheita')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22V12m0 0C12 6 7 2 2 2c0 5.5 4 9 10 10zm0 0c0-6 5-10 10-10-1 6-5 10-10 10"/></svg>
+      Colheita
+    </button>
+    <button class="nav-btn" onclick="showSection('diesel')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3v4M3 5h4M6 17v4M4 19h4M13 3l4 4-4 4"/><path d="M11 7h4a2 2 0 012 2v9a2 2 0 01-2 2H7a2 2 0 01-2-2v-5"/></svg>
+      Diesel
+    </button>
+    <button class="nav-btn" onclick="showSection('pulverizacao')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 109 9"/><path d="M3 12a9 9 0 019-9"/><path d="M12 3v4M12 21v-4M21 12h-4M3 12H1"/></svg>
+      Pulverização
+    </button>
+    <button class="nav-btn" onclick="showSection('manutencao')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
+      Manutenção
+    </button>
+  </nav>
+
+  <div class="sidebar-footer">
+    <p>Sítio Colônia Nova © 2025<br>Sistema de Gestão Agrícola</p>
+    <button id="pwa-install-btn" class="pwa-install-btn" onclick="instalarPWA()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Instalar App
+    </button>
+  </div>
+</aside>
+
+<!-- ═══════════ MAIN ═══════════ -->
+<main class="main">
+
+  <!-- ─── PAGE HEADER (dinâmico) ─── -->
+  <div class="page-header">
+    <div class="page-header-left">
+      <h2 id="pageTitle">Dashboard</h2>
+      <p id="pageSubtitle">Visão geral da fazenda</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" onclick="exportarTodos()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Exportar PDF
+      </button>
+    </div>
+  </div>
+
+  <div class="content">
+
+  <!-- ════ DASHBOARD ════ -->
+  <div class="section active" id="dashboard">
+
+    <!-- WELCOME BANNER -->
+    <div class="dashboard-welcome">
+      <div>
+        <h2>Bem-vindo ao painel 🌱</h2>
+        <p id="dashDate">Carregando data...</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div id="alertBadge" style="display:none;background:rgba(255,255,255,.2);border:1.5px solid rgba(255,255,255,.4);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:600;color:white;cursor:pointer;" onclick="showSection('dashboard');setTimeout(()=>document.getElementById('alertsSection').scrollIntoView({behavior:'smooth'}),100)">
+          ⚠️ <span id="alertCount">0</span> alertas
+        </div>
+        <div class="farm-big-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V11"/><path d="M7 7c0 0 0-5 5-5s5 5 5 5-2 3-5 3-5-3-5-3z"/><path d="M12 11c0 0-5 0-7 4"/><path d="M12 11c0 0 5 0 7 4"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- FILTROS GLOBAIS -->
+    <div class="dash-filter-bar">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--neutral-500)" stroke-width="2" style="width:15px;height:15px;flex-shrink:0"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/></svg>
+        <span style="font-size:12px;font-weight:600;color:var(--neutral-500);text-transform:uppercase;letter-spacing:.06em;">Filtrar por</span>
+      </div>
+      <select id="filtroAno" class="dash-filter-select" onchange="renderDashboard()">
+        <option value="">Todos os anos</option>
+      </select>
+      <select id="filtroMes" class="dash-filter-select" onchange="renderDashboard()">
+        <option value="">Todos os meses</option>
+        <option value="01">Janeiro</option><option value="02">Fevereiro</option>
+        <option value="03">Março</option><option value="04">Abril</option>
+        <option value="05">Maio</option><option value="06">Junho</option>
+        <option value="07">Julho</option><option value="08">Agosto</option>
+        <option value="09">Setembro</option><option value="10">Outubro</option>
+        <option value="11">Novembro</option><option value="12">Dezembro</option>
+      </select>
+      <select id="filtroResponsavel" class="dash-filter-select" onchange="renderDashboard()">
+        <option value="">Todos os responsáveis</option>
+        <option>Jair</option><option>Gabriel</option><option>Nelson</option>
+      </select>
+      <button class="btn btn-secondary btn-sm" onclick="document.getElementById('filtroAno').value='';document.getElementById('filtroMes').value='';document.getElementById('filtroResponsavel').value='';renderDashboard()">
+        Limpar filtros
+      </button>
+    </div>
+
+    <!-- KPI CARDS -->
+    <div class="kpi-grid" id="dashStats"></div>
+
+    <!-- CENTRO DE ALERTAS -->
+    <div id="alertsSection" class="alerts-panel" style="display:none;">
+      <div class="alerts-header">
+        <span style="display:flex;align-items:center;gap:8px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          Centro de Alertas
+        </span>
+        <span id="alertsCount" class="badge badge-amber">0 alertas</span>
+      </div>
+      <div id="alertsList" class="alerts-list"></div>
+    </div>
+
+    <!-- GRÁFICO EVOLUÇÃO MENSAL -->
+    <div class="chart-card" style="margin-bottom:16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <h3 style="margin:0">📈 Evolução Mensal</h3>
+        <div style="display:flex;gap:8px;">
+          <button class="dash-tab active" id="tabDiesel" onclick="switchEvol('diesel')">Diesel</button>
+          <button class="dash-tab" id="tabColheita" onclick="switchEvol('colheita')">Colheita</button>
+          <button class="dash-tab" id="tabManut" onclick="switchEvol('manutencao')">Manutenção</button>
+        </div>
+      </div>
+      <canvas id="chartEvolucao" style="max-height:220px;"></canvas>
+    </div>
+
+    <!-- CHARTS GRID -->
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>⛽ Diesel por Pessoa (R$)</h3>
+        <canvas id="chartDiesel"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>🌾 Colheita por Área (Sacas)</h3>
+        <canvas id="chartColheita2"></canvas>
+      </div>
+    </div>
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>🔧 Manutenção por Máquina (R$)</h3>
+        <canvas id="chartManutencao"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>🗺️ Mapa dos Talhões</h3>
+        <div id="mapaTalhoes" style="min-height:200px;position:relative;"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ════ ATIVIDADES ════ -->
+  <div class="section" id="atividades">
+    <div class="panel">
+      <div class="panel-header">
+        <h3>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          Registrar Atividade
+        </h3>
+      </div>
+      <div class="panel-body">
+        <form id="formAtividades">
+          <div class="form-grid">
+            <div class="field">
+              <label>Responsável</label>
+              <input type="text" id="atividadeResponsavel" placeholder="Ex: Gabriel" required>
+            </div>
+            <div class="field">
+              <label>Área</label>
+              <input type="text" id="atividadeArea" placeholder="Ex: Vó" required>
+            </div>
+            <div class="field">
+              <label>Cultura</label>
+              <input type="text" id="atividadeCultura" placeholder="Ex: Milheto" required>
+            </div>
+            <div class="field">
+              <label>Data</label>
+              <input type="date" id="atividadeData" required>
+            </div>
+            <div class="field">
+              <label>Quantidade 1</label>
+              <input type="text" id="atividadeQuant1" placeholder="Ex: 100 Kg por Alq" required>
+            </div>
+            <div class="field">
+              <label>Fertilizante</label>
+              <input type="text" id="atividadeFertilizante" placeholder="Ex: Fósforo">
+            </div>
+            <div class="field">
+              <label>Unidade</label>
+              <input type="text" id="atividadeUnidade" placeholder="Ex: Sacas">
+            </div>
+            <div class="field">
+              <label>Quantidade 2</label>
+              <input type="text" id="atividadeQuant2" placeholder="Ex: 10">
+            </div>
+            <div class="field form-full">
+              <label>Observações</label>
+              <input type="text" id="atividadeObs" placeholder="Observações adicionais">
+            </div>
+          </div>
+
+          <div class="subpanel" style="margin-top:14px;">
+            <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2v-4M9 21H5a2 2 0 01-2-2v-4m0 0h18"/></svg>Tratamento de Semente</h4>
+            <div class="chips-container" id="tratamentos-chips"></div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Nome do Tratamento</label>
+                <input type="text" id="tratamentoNome" placeholder="Ex: Inseticida">
+              </div>
+              <div class="field">
+                <label>Dose</label>
+                <input type="text" id="tratamentoDose" placeholder="Ex: 200 ml">
+              </div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" style="margin-top:10px" onclick="adicionarTratamento()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              Adicionar Tratamento
+            </button>
+          </div>
+
+          <div class="subpanel" style="margin-top:12px;">
+            <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22V12m0 0C12 6 7 2 2 2c0 5.5 4 9 10 10zm0 0c0-6 5-10 10-10-1 6-5 10-10 10"/></svg>Biológicos Utilizados</h4>
+            <div class="chips-container" id="biologicos-chips"></div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Nome do Biológico</label>
+                <input type="text" id="biologicoNome" placeholder="Ex: Bacillus">
+              </div>
+              <div class="field">
+                <label>Dose</label>
+                <input type="text" id="biologicoDose" placeholder="Ex: 500 ml/ha">
+              </div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" style="margin-top:10px" onclick="adicionarBiologico()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              Adicionar Biológico
+            </button>
+          </div>
+
+          <div style="margin-top:18px">
+            <button type="submit" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Registrar Atividade
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h3>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+          Relatório de Atividades
+        </h3>
+      </div>
+      <div class="table-toolbar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" placeholder="Buscar..." oninput="filtrarTabela('tabelaAtividades', this.value)">
+        </div>
+        <input type="date" class="filter-select" oninput="filtrarPorData('tabelaAtividades', this.value)" title="Filtrar por data">
+        <button class="btn btn-secondary btn-sm" onclick="limparFiltros('tabelaAtividades')">Limpar filtros</button>
+      </div>
+      <div class="table-wrapper">
+        <table id="tabelaAtividades">
+          <thead><tr>
+            <th>Responsável</th><th>Área</th><th>Cultura</th><th>Data</th>
+            <th>Tratamentos</th><th>Quant.1</th><th>Fertilizante</th>
+            <th>Unidade</th><th>Quant.2</th><th>Biológicos</th><th>Obs</th><th>Ações</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div id="emptyAtividades" class="empty-state" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+        <p>Nenhuma atividade registrada.</p>
+      </div>
+    </div>
+  </div>
+
+  
+
+  <!-- ════ COLHEITA ════ -->
+  <div class="section" id="colheita">
+    <div class="panel">
+      <div class="panel-header"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Registrar Colheita</h3></div>
+      <div class="panel-body">
+        <form id="formColheita">
+          <div class="form-grid">
+            <div class="field">
+              <label>Data da Colheita</label>
+              <input type="date" id="colheitaData" required>
+            </div>
+            <div class="field">
+              <label>Produção (Sacas)</label>
+              <input type="number" step="0.01" id="colheitaProducao" required>
+            </div>
+            <div class="field">
+              <label>Área</label>
+              <input type="text" id="colheitaArea" placeholder="Ex: Vó" required>
+            </div>
+            <div class="field">
+              <label>Cultura</label>
+              <input type="text" id="colheitaCultura" placeholder="Ex: Soja" required>
+            </div>
+            <div class="field">
+              <label>Local</label>
+              <input type="text" id="colheitaLocal" placeholder="Ex: Talhão 1" required>
+            </div>
+            <div class="field">
+              <label>Responsável</label>
+              <select id="colheitaResponsavel" required>
+                <option value="">Selecione</option>
+                <option>Jair</option><option>Gabriel</option><option>Nelson</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:16px">
+            <button type="submit" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/></svg>
+              Registrar Colheita
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22V12m0 0C12 6 7 2 2 2c0 5.5 4 9 10 10zm0 0c0-6 5-10 10-10-1 6-5 10-10 10"/></svg>Registros de Colheita</h3></div>
+      <div class="table-toolbar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" placeholder="Buscar..." oninput="filtrarTabela('tabelaColheita', this.value)">
+        </div>
+        <select class="filter-select" onchange="filtrarPorPessoa('tabelaColheita', this.value, 5)">
+          <option value="">Todos os responsáveis</option>
+          <option>Jair</option><option>Gabriel</option><option>Nelson</option>
+        </select>
+      </div>
+      <div class="table-wrapper">
+        <table id="tabelaColheita">
+          <thead><tr><th>Data</th><th>Produção</th><th>Área</th><th>Cultura</th><th>Local</th><th>Responsável</th><th>Ações</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div id="totalColheita" class="total-row"></div>
+    </div>
+  </div>
+
+  <!-- ════ DIESEL ════ -->
+  <div class="section" id="diesel">
+    <div class="panel">
+      <div class="panel-header"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Registrar Abastecimento</h3></div>
+      <div class="panel-body">
+        <form id="formDiesel">
+          <div class="form-grid">
+            <div class="field">
+              <label>Pessoa</label>
+              <input type="text" id="dieselPessoa" placeholder="Ex: Jair" required>
+            </div>
+            <div class="field">
+              <label>Data</label>
+              <input type="date" id="dieselData" required>
+            </div>
+            <div class="field">
+              <label>Litros</label>
+              <input type="text" id="dieselLitros" placeholder="Ex: 1200" required>
+            </div>
+            <div class="field">
+              <label>Valor por litro (R$)</label>
+              <input type="text" id="dieselValorUnit" placeholder="Ex: 5.34" required>
+            </div>
+          </div>
+          <div style="margin-top:16px">
+            <button type="submit" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/></svg>
+              Registrar Abastecimento
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3v4M3 5h4M6 17v4M4 19h4M13 3l4 4-4 4"/></svg>Relatório de Diesel</h3></div>
+      <div class="table-toolbar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" placeholder="Buscar..." oninput="filtrarTabela('tabelaDiesel', this.value)">
+        </div>
+        <input type="date" class="filter-select" oninput="filtrarPorData('tabelaDiesel', this.value)" title="Filtrar por data">
+      </div>
+      <div class="table-wrapper">
+        <table id="tabelaDiesel">
+          <thead><tr><th>Pessoa</th><th>Data</th><th>Litros</th><th>Valor Unit.</th><th>Total (R$)</th><th>Ações</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div id="totalDiesel" class="total-row"></div>
+    </div>
+  </div>
+
+  <!-- ════ PULVERIZAÇÃO ════ -->
+  <div class="section" id="pulverizacao">
+    <div class="panel">
+      <div class="panel-header"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Registrar Pulverização</h3></div>
+      <div class="panel-body">
+        <form id="formPulverizacao">
+          <div class="form-grid">
+            <div class="field">
+              <label>Pessoa</label>
+              <input type="text" id="pulverizacaoPessoa" placeholder="Ex: Jair" required>
+            </div>
+            <div class="field">
+              <label>Local</label>
+              <input type="text" id="pulverizacaoLocal" placeholder="Ex: Casa" required>
+            </div>
+            <div class="field">
+              <label>Data</label>
+              <input type="date" id="pulverizacaoData" required>
+            </div>
+            <div class="field">
+              <label>Tipo de Aplicação</label>
+              <input type="text" id="pulverizacaoAplicacao" placeholder="Ex: Limpa">
+            </div>
+          </div>
+
+          <div class="subpanel" style="margin-top:14px;">
+            <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2v-4M9 21H5a2 2 0 01-2-2v-4m0 0h18"/></svg>Produtos Utilizados</h4>
+            <div class="chips-container" id="produtos-chips"></div>
+            <div class="form-grid cols-3">
+              <div class="field">
+                <label>Nome do Produto</label>
+                <input type="text" id="produtoNome" placeholder="Ex: Aquamax">
+              </div>
+              <div class="field">
+                <label>Unidade</label>
+                <select id="produtoUnidade">
+                  <option value="">Selecione</option>
+                  <option>Mililitros</option><option>Litros</option>
+                  <option>Gramas</option><option>Quilos</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Dose</label>
+                <input type="text" id="produtoDose" placeholder="Ex: 120">
+              </div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" style="margin-top:10px" onclick="adicionarProduto()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              Adicionar Produto
+            </button>
+          </div>
+
+          <div style="margin-top:18px">
+            <button type="submit" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/></svg>
+              Registrar Aplicação
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 109 9"/></svg>Relatório de Pulverização</h3></div>
+      <div class="table-toolbar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" placeholder="Buscar..." oninput="filtrarTabela('tabelaPulverizacao', this.value)">
+        </div>
+        <input type="date" class="filter-select" oninput="filtrarPorData('tabelaPulverizacao', this.value)" title="Filtrar por data">
+      </div>
+      <div class="table-wrapper">
+        <table id="tabelaPulverizacao">
+          <thead><tr><th>Pessoa</th><th>Local</th><th>Data</th><th>Produtos</th><th>Aplicação</th><th>Ações</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ MANUTENÇÃO ════ -->
+  <div class="section" id="manutencao">
+    <div class="panel">
+      <div class="panel-header"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>Registrar Manutenção</h3></div>
+      <div class="panel-body">
+        <form id="formManutencao">
+          <div class="form-grid">
+            <div class="field">
+              <label>Data</label>
+              <input type="date" id="manutencaoData" required>
+            </div>
+            <div class="field">
+              <label>Máquina/Equipamento</label>
+              <input type="text" id="manutencaoMaquina" placeholder="Ex: Trator John Deere" required>
+            </div>
+            <div class="field">
+              <label>Tipo de Manutenção</label>
+              <input type="text" id="manutencaoTipo" placeholder="Ex: Preventiva" required>
+            </div>
+            <div class="field">
+              <label>Quantidade</label>
+              <input type="number" id="manutencaoQuantidade" placeholder="Ex: 2" required>
+            </div>
+            <div class="field">
+              <label>Unidade</label>
+              <input type="text" id="manutencaoUnidade" placeholder="Ex: Litros" required>
+            </div>
+            <div class="field">
+              <label>Descrição</label>
+              <input type="text" id="manutencaoDescricao" placeholder="Ex: Troca de óleo" required>
+            </div>
+            <div class="field">
+              <label>Valor Unitário (R$)</label>
+              <input type="number" step="0.01" id="manutencaoValorUnitario" required>
+            </div>
+            <div class="field">
+              <label>Valor Total (R$)</label>
+              <input type="number" step="0.01" id="manutencaoValorTotal" readonly>
+            </div>
+          </div>
+
+          <div class="check-row" style="margin-top:10px">
+            <input type="checkbox" id="manutencaoCustoMaoObra">
+            <label for="manutencaoCustoMaoObra">Incluir custo de mão de obra</label>
+          </div>
+
+          <div id="maoObraContainer" style="display:none; margin-top:12px">
+            <div class="form-grid">
+              <div class="field">
+                <label>Valor Mão de Obra (R$)</label>
+                <input type="number" step="0.01" id="manutencaoMaoObra">
+              </div>
+              <div class="field">
+                <label>Total com Mão de Obra (R$)</label>
+                <input type="number" step="0.01" id="manutencaoTotalComMaoObra" readonly>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:18px; display:flex; gap:10px;">
+            <button type="submit" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/></svg>
+              Registrar Manutenção
+            </button>
+            <button type="button" class="btn btn-blue" onclick="exportarManutencoes()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Exportar Manutenções
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>Registros de Manutenção</h3></div>
+      <div class="table-toolbar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" placeholder="Buscar máquina, tipo..." oninput="filtrarTabela('tabelaManutencao', this.value)">
+        </div>
+        <input type="date" class="filter-select" oninput="filtrarPorData('tabelaManutencao', this.value)" title="Filtrar por data">
+      </div>
+      <div class="table-wrapper">
+        <table id="tabelaManutencao">
+          <thead><tr>
+            <th>Data</th><th>Máquina</th><th>Tipo</th><th>Qtd</th>
+            <th>Unidade</th><th>Descrição</th><th>Valor Unit.</th>
+            <th>Total (R$)</th><th>Mão de Obra</th><th>Total Geral</th><th>Ações</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div id="totalManutencao" class="total-row"></div>
+    </div>
+  </div>
+
+  </div><!-- /content -->
+</main>
+
+<script>
+// ═══════════════════════════════════════════════
+// STORAGE
+// ═══════════════════════════════════════════════
+const DB = {
+  get: k => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch { return []; } },
+  set: (k, v) => localStorage.setItem(k, JSON.stringify(v)),
+  del: k => localStorage.removeItem(k)
+};
+
+// ═══════════════════════════════════════════════
+// TEMPORÁRIOS
+// ═══════════════════════════════════════════════
+let tratamentosTemp = [], biologicosTemp = [], produtosTemp = [];
+
+// ═══════════════════════════════════════════════
+// NAVEGAÇÃO
+// ═══════════════════════════════════════════════
+const pageTitles = {
+  dashboard:    ['Dashboard',          'Visão geral da fazenda'],
+  atividades:   ['Atividades',         'Registro de atividades de campo'],
+  colheita:     ['Colheita',           'Registro de colheitas por área'],
+  diesel:       ['Diesel',             'Controle de abastecimentos'],
+  pulverizacao: ['Pulverização',       'Controle de aplicações e produtos'],
+  manutencao:   ['Manutenção',         'Manutenção de máquinas e equipamentos']
+};
+
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelector(`.nav-btn[onclick="showSection('${id}')"]`).classList.add('active');
+  const [title, sub] = pageTitles[id] || [id, ''];
+  document.getElementById('pageTitle').textContent = title;
+  document.getElementById('pageSubtitle').textContent = sub;
+  if (id === 'dashboard') renderDashboard();
+}
+
+// ═══════════════════════════════════════════════
+// CHIPS (tratamentos, biológicos, produtos)
+// ═══════════════════════════════════════════════
+function renderChips(containerId, arr, removeFn) {
+  const c = document.getElementById(containerId);
+  c.innerHTML = arr.length === 0
+    ? '<span style="font-size:12px;color:var(--neutral-400)">Nenhum item adicionado.</span>'
+    : arr.map((it, i) => `
+        <span class="item-chip">
+          <strong>${it.nome}</strong>&nbsp;${it.dose}${it.unidade ? ' ' + it.unidade : ''}
+          <button class="chip-remove" onclick="${removeFn}(${i})">×</button>
+        </span>`).join('');
+}
+
+function adicionarTratamento() {
+  const n = document.getElementById('tratamentoNome').value.trim();
+  const d = document.getElementById('tratamentoDose').value.trim();
+  if (!n || !d) { alert('Preencha nome e dose do tratamento.'); return; }
+  tratamentosTemp.push({ nome: n, dose: d });
+  renderChips('tratamentos-chips', tratamentosTemp, 'removerTratamento');
+  document.getElementById('tratamentoNome').value = '';
+  document.getElementById('tratamentoDose').value = '';
+}
+function removerTratamento(i) { tratamentosTemp.splice(i, 1); renderChips('tratamentos-chips', tratamentosTemp, 'removerTratamento'); }
+
+function adicionarBiologico() {
+  const n = document.getElementById('biologicoNome').value.trim();
+  const d = document.getElementById('biologicoDose').value.trim();
+  if (!n || !d) { alert('Preencha nome e dose do biológico.'); return; }
+  biologicosTemp.push({ nome: n, dose: d });
+  renderChips('biologicos-chips', biologicosTemp, 'removerBiologico');
+  document.getElementById('biologicoNome').value = '';
+  document.getElementById('biologicoDose').value = '';
+}
+function removerBiologico(i) { biologicosTemp.splice(i, 1); renderChips('biologicos-chips', biologicosTemp, 'removerBiologico'); }
+
+function adicionarProduto() {
+  const n = document.getElementById('produtoNome').value.trim();
+  const u = document.getElementById('produtoUnidade').value;
+  const d = document.getElementById('produtoDose').value.trim();
+  if (!n || !u || !d) { alert('Preencha todos os campos do produto.'); return; }
+  produtosTemp.push({ nome: n, unidade: u, dose: d });
+  renderChips('produtos-chips', produtosTemp, 'removerProduto');
+  document.getElementById('produtoNome').value = '';
+  document.getElementById('produtoUnidade').value = '';
+  document.getElementById('produtoDose').value = '';
+}
+function removerProduto(i) { produtosTemp.splice(i, 1); renderChips('produtos-chips', produtosTemp, 'removerProduto'); }
+
+// ═══════════════════════════════════════════════
+// TABELAS - RENDERIZAR
+// ═══════════════════════════════════════════════
+function fmtDate(d) {
+  if (!d) return '';
+  const [y, m, dd] = d.split('-');
+  return `${dd}/${m}/${y}`;
+}
+
+function fmtMoney(v) {
+  return 'R$ ' + parseFloat(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function actionCell(tr, chave, index) {
+  const td = tr.insertCell();
+  td.className = 'action-cell';
+  td.innerHTML = `
+    <button class="btn btn-amber btn-sm btn-icon" title="Editar" onclick="editarLinha(this, '${chave}', ${index})">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+    </button>
+    <button class="btn btn-danger btn-sm btn-icon" title="Excluir" onclick="excluirLinha(this, '${chave}', ${index})">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+    </button>`;
+}
+
+function renderTabela(chave, tabelaId) {
+  const dados = DB.get(chave);
+  const tbody = document.querySelector(`#${tabelaId} tbody`);
+  tbody.innerHTML = '';
+
+  dados.forEach((item, i) => {
+    const tr = tbody.insertRow();
+
+    if (chave === 'atividades') {
+      tr.insertCell().textContent = item['Responsável:'] || '';
+      tr.insertCell().textContent = item['Área:'] || '';
+      const cultCell = tr.insertCell();
+      cultCell.innerHTML = `<span class="badge badge-green">${item['Cultura:'] || ''}</span>`;
+      tr.insertCell().textContent = fmtDate(item['Data:']);
+      tr.insertCell().textContent = (item['Tratamentos:'] || []).map(t => `${t.nome} (${t.dose})`).join(', ') || '—';
+      tr.insertCell().textContent = item['Quantidade 1:'] || '';
+      tr.insertCell().textContent = item['Fertilizante:'] || '—';
+      tr.insertCell().textContent = item['Unidade:'] || '';
+      tr.insertCell().textContent = item['Quantidade 2:'] || '';
+      tr.insertCell().textContent = (item['Biológicos:'] || []).map(b => `${b.nome} (${b.dose})`).join(', ') || '—';
+      tr.insertCell().textContent = item['Observações:'] || '—';
+    }
+    else if (chave === 'colheita') {
+      tr.insertCell().textContent = fmtDate(item.data);
+      const pCell = tr.insertCell();
+      pCell.className = 'td-mono';
+      pCell.textContent = item.producao + ' sc';
+      tr.insertCell().textContent = item.area;
+      tr.insertCell().textContent = item.cultura;
+      tr.insertCell().textContent = item.local;
+      tr.insertCell().textContent = item.responsavel;
+    }
+    else if (chave === 'diesel') {
+      tr.insertCell().textContent = item.pessoa;
+      tr.insertCell().textContent = fmtDate(item.data);
+      const lCell = tr.insertCell();
+      lCell.className = 'td-mono';
+      lCell.textContent = item.litros + ' L';
+      const vCell = tr.insertCell();
+      vCell.className = 'td-mono';
+      vCell.textContent = fmtMoney(item.valorUnitario);
+      const tCell = tr.insertCell();
+      tCell.className = 'td-mono';
+      tCell.textContent = fmtMoney(item.total);
+    }
+    else if (chave === 'pulverizacao') {
+      tr.insertCell().textContent = item.pessoa;
+      tr.insertCell().textContent = item.local;
+      tr.insertCell().textContent = fmtDate(item.data);
+      tr.insertCell().textContent = (item.produtos || []).map(p => `${p.nome} ${p.dose}${p.unidade}`).join(', ');
+      tr.insertCell().textContent = item.aplicacao || '—';
+    }
+    else if (chave === 'manutencao') {
+      tr.insertCell().textContent = fmtDate(item.data);
+      tr.insertCell().textContent = item.maquina;
+      const tipCell = tr.insertCell();
+      tipCell.innerHTML = `<span class="badge badge-blue">${item.tipo}</span>`;
+      const qtdCell = tr.insertCell();
+      qtdCell.className = 'td-mono';
+      qtdCell.textContent = item.quantidade;
+      tr.insertCell().textContent = item.unidade;
+      tr.insertCell().textContent = item.descricao;
+      const vuCell = tr.insertCell();
+      vuCell.className = 'td-mono';
+      vuCell.textContent = fmtMoney(item.valorUnitario);
+      const vtCell = tr.insertCell();
+      vtCell.className = 'td-mono';
+      vtCell.textContent = fmtMoney(item.valorTotal);
+      const moCell = tr.insertCell();
+      moCell.className = 'td-mono';
+      moCell.textContent = item.maoObra && item.maoObra !== '-' ? fmtMoney(item.maoObra) : '—';
+      const tgCell = tr.insertCell();
+      tgCell.className = 'td-mono';
+      tgCell.style.fontWeight = '600';
+      tgCell.textContent = fmtMoney(item.totalGeral || item.valorTotal);
+    }
+
+    actionCell(tr, chave, i);
+  });
+
+  atualizarTotais(chave);
+}
+
+function atualizarTotais(chave) {
+  const dados = DB.get(chave);
+  if (chave === 'diesel') {
+    const total = dados.reduce((s, i) => s + parseFloat(i.total || 0), 0);
+    const litros = dados.reduce((s, i) => s + parseFloat(i.litros || 0), 0);
+    document.getElementById('totalDiesel').innerHTML = `
+      <span class="total-item">Total de litros: <strong>${litros.toLocaleString('pt-BR')} L</strong></span>
+      <span class="total-item">Total gasto: <strong>${fmtMoney(total)}</strong></span>
+      <span class="total-item">Registros: <strong>${dados.length}</strong></span>`;
+  }
+  if (chave === 'colheita') {
+    const total = dados.reduce((s, i) => s + totalSacasReais(i), 0);
+    document.getElementById('totalColheita').innerHTML = `
+      <span class="total-item">Total colhido: <strong>${total.toLocaleString('pt-BR', {maximumFractionDigits:1})} sacas</strong> (sacas × alqueires)</span>
+      <span class="total-item">Registros: <strong>${dados.length}</strong></span>`;
+  }
+  if (chave === 'manutencao') {
+    const total = dados.reduce((s, i) => s + parseFloat(i.totalGeral || i.valorTotal || 0), 0);
+    document.getElementById('totalManutencao').innerHTML = `
+      <span class="total-item">Total gasto: <strong>${fmtMoney(total)}</strong></span>
+      <span class="total-item">Registros: <strong>${dados.length}</strong></span>`;
+  }
+}
+
+// ═══════════════════════════════════════════════
+// BUSCA / FILTRO
+// ═══════════════════════════════════════════════
+function filtrarTabela(tabelaId, q) {
+  const rows = document.querySelectorAll(`#${tabelaId} tbody tr`);
+  const lower = q.toLowerCase();
+  rows.forEach(tr => {
+    const txt = [...tr.cells].slice(0, -1).map(c => c.textContent).join(' ').toLowerCase();
+    tr.style.display = txt.includes(lower) ? '' : 'none';
+  });
+}
+
+function filtrarPorData(tabelaId, val) {
+  const rows = document.querySelectorAll(`#${tabelaId} tbody tr`);
+  rows.forEach(tr => {
+    if (!val) { tr.style.display = ''; return; }
+    const [y, m, d] = val.split('-');
+    const fmt = `${d}/${m}/${y}`;
+    const txt = [...tr.cells].map(c => c.textContent).join(' ');
+    tr.style.display = txt.includes(fmt) ? '' : 'none';
+  });
+}
+
+function filtrarPorPessoa(tabelaId, val, colIdx) {
+  const rows = document.querySelectorAll(`#${tabelaId} tbody tr`);
+  rows.forEach(tr => {
+    if (!val) { tr.style.display = ''; return; }
+    tr.style.display = (tr.cells[colIdx]?.textContent || '') === val ? '' : 'none';
+  });
+}
+
+function limparFiltros(tabelaId) {
+  document.querySelectorAll(`#${tabelaId} tbody tr`).forEach(tr => tr.style.display = '');
+}
+
+// ═══════════════════════════════════════════════
+// EXCLUIR / EDITAR
+// ═══════════════════════════════════════════════
+function excluirLinha(btn, chave, index) {
+  if (!confirm('Excluir este registro?')) return;
+  const dados = DB.get(chave);
+  dados.splice(index, 1);
+  DB.set(chave, dados);
+  renderAllTabelas();
+}
+
+function editarLinha(btn, chave, index) {
+  const dados = DB.get(chave);
+  const item = dados[index];
+  dados.splice(index, 1);
+  DB.set(chave, dados);
+  renderAllTabelas();
+
+  const mapForm = {
+    atividades: 'atividades', colheita: 'colheita',
+    diesel: 'diesel', pulverizacao: 'pulverizacao', manutencao: 'manutencao'
+  };
+
+  showSection(mapForm[chave]);
+
+  setTimeout(() => {
+    if (chave === 'atividades') {
+      document.getElementById('atividadeResponsavel').value = item['Responsável:'] || '';
+      document.getElementById('atividadeArea').value = item['Área:'] || '';
+      document.getElementById('atividadeCultura').value = item['Cultura:'] || '';
+      document.getElementById('atividadeData').value = item['Data:'] || '';
+      document.getElementById('atividadeQuant1').value = item['Quantidade 1:'] || '';
+      document.getElementById('atividadeFertilizante').value = item['Fertilizante:'] || '';
+      document.getElementById('atividadeUnidade').value = item['Unidade:'] || '';
+      document.getElementById('atividadeQuant2').value = item['Quantidade 2:'] || '';
+      document.getElementById('atividadeObs').value = item['Observações:'] || '';
+      tratamentosTemp = item['Tratamentos:'] ? [...item['Tratamentos:']] : [];
+      biologicosTemp = item['Biológicos:'] ? [...item['Biológicos:']] : [];
+      renderChips('tratamentos-chips', tratamentosTemp, 'removerTratamento');
+      renderChips('biologicos-chips', biologicosTemp, 'removerBiologico');
+    }
+    else if (chave === 'colheita') {
+      document.getElementById('colheitaData').value = item.data;
+      document.getElementById('colheitaProducao').value = item.producao;
+      document.getElementById('colheitaArea').value = item.area;
+      document.getElementById('colheitaCultura').value = item.cultura;
+      document.getElementById('colheitaLocal').value = item.local;
+      document.getElementById('colheitaResponsavel').value = item.responsavel;
+    }
+    else if (chave === 'diesel') {
+      document.getElementById('dieselPessoa').value = item.pessoa;
+      document.getElementById('dieselData').value = item.data;
+      document.getElementById('dieselLitros').value = item.litros;
+      document.getElementById('dieselValorUnit').value = item.valorUnitario;
+    }
+    else if (chave === 'pulverizacao') {
+      document.getElementById('pulverizacaoPessoa').value = item.pessoa;
+      document.getElementById('pulverizacaoLocal').value = item.local;
+      document.getElementById('pulverizacaoData').value = item.data;
+      document.getElementById('pulverizacaoAplicacao').value = item.aplicacao;
+      produtosTemp = item.produtos ? [...item.produtos] : [];
+      renderChips('produtos-chips', produtosTemp, 'removerProduto');
+    }
+    else if (chave === 'manutencao') {
+      document.getElementById('manutencaoData').value = item.data;
+      document.getElementById('manutencaoMaquina').value = item.maquina;
+      document.getElementById('manutencaoTipo').value = item.tipo;
+      document.getElementById('manutencaoQuantidade').value = item.quantidade;
+      document.getElementById('manutencaoUnidade').value = item.unidade;
+      document.getElementById('manutencaoDescricao').value = item.descricao;
+      document.getElementById('manutencaoValorUnitario').value = item.valorUnitario;
+      if (item.maoObra && item.maoObra !== '-') {
+        document.getElementById('manutencaoCustoMaoObra').checked = true;
+        document.getElementById('maoObraContainer').style.display = 'block';
+        document.getElementById('manutencaoMaoObra').value = item.maoObra;
+      }
+      calcularValoresManutencao();
+    }
+    document.querySelector(`#formAtividades, #formColheita, #formDiesel, #formPulverizacao, #formManutencao`)?.scrollIntoView({ behavior: 'smooth' });
+  }, 100);
+}
+
+// ═══════════════════════════════════════════════
+// FORMS SUBMIT
+// ═══════════════════════════════════════════════
+const formularios = {
+  formAtividades: ['atividades', 'tabelaAtividades'],
+  formColheita:   ['colheita',   'tabelaColheita'],
+  formDiesel:     ['diesel',     'tabelaDiesel'],
+  formPulverizacao: ['pulverizacao', 'tabelaPulverizacao'],
+  formManutencao: ['manutencao', 'tabelaManutencao']
+};
+
+for (const [fid, [chave]] of Object.entries(formularios)) {
+  document.getElementById(fid)?.addEventListener('submit', function(e) {
+    e.preventDefault();
+    let item = {};
+
+    if (fid === 'formAtividades') {
+      item = {
+        'Responsável:': document.getElementById('atividadeResponsavel').value,
+        'Área:': document.getElementById('atividadeArea').value,
+        'Cultura:': document.getElementById('atividadeCultura').value,
+        'Data:': document.getElementById('atividadeData').value,
+        'Tratamentos:': [...tratamentosTemp],
+        'Quantidade 1:': document.getElementById('atividadeQuant1').value,
+        'Fertilizante:': document.getElementById('atividadeFertilizante').value,
+        'Unidade:': document.getElementById('atividadeUnidade').value,
+        'Quantidade 2:': document.getElementById('atividadeQuant2').value,
+        'Biológicos:': [...biologicosTemp],
+        'Observações:': document.getElementById('atividadeObs').value
+      };
+      tratamentosTemp = []; biologicosTemp = [];
+      document.getElementById('tratamentos-chips').innerHTML = '';
+      document.getElementById('biologicos-chips').innerHTML = '';
+    }
+    else if (fid === 'formProducao') {
+      item = {
+        pessoa: document.getElementById('producaoPessoa').value,
+        data: document.getElementById('producaoData').value,
+        tipo: document.getElementById('producaoTipo').value,
+        quantidade: document.getElementById('producaoQuantidade').value
+      };
+    }
+    else if (fid === 'formColheita') {
+      item = {
+        data: document.getElementById('colheitaData').value,
+        producao: document.getElementById('colheitaProducao').value,
+        area: document.getElementById('colheitaArea').value,
+        cultura: document.getElementById('colheitaCultura').value,
+        local: document.getElementById('colheitaLocal').value,
+        responsavel: document.getElementById('colheitaResponsavel').value
+      };
+    }
+    else if (fid === 'formDiesel') {
+      const litros = parseFloat(document.getElementById('dieselLitros').value.replace(',', '.'));
+      const vu = parseFloat(document.getElementById('dieselValorUnit').value.replace(',', '.'));
+      item = {
+        pessoa: document.getElementById('dieselPessoa').value,
+        data: document.getElementById('dieselData').value,
+        litros, valorUnitario: vu,
+        total: (litros * vu).toFixed(2)
+      };
+    }
+    else if (fid === 'formPulverizacao') {
+      if (!produtosTemp.length) { alert('Adicione pelo menos um produto.'); return; }
+      item = {
+        pessoa: document.getElementById('pulverizacaoPessoa').value,
+        local: document.getElementById('pulverizacaoLocal').value,
+        data: document.getElementById('pulverizacaoData').value,
+        produtos: [...produtosTemp],
+        aplicacao: document.getElementById('pulverizacaoAplicacao').value
+      };
+      produtosTemp = [];
+      document.getElementById('produtos-chips').innerHTML = '';
+    }
+    else if (fid === 'formManutencao') {
+      const qtd = parseFloat(document.getElementById('manutencaoQuantidade').value);
+      const vu = parseFloat(document.getElementById('manutencaoValorUnitario').value);
+      const vt = qtd * vu;
+      const comMao = document.getElementById('manutencaoCustoMaoObra').checked;
+      const mao = comMao ? parseFloat(document.getElementById('manutencaoMaoObra').value) : null;
+      item = {
+        data: document.getElementById('manutencaoData').value,
+        maquina: document.getElementById('manutencaoMaquina').value,
+        tipo: document.getElementById('manutencaoTipo').value,
+        quantidade: qtd, unidade: document.getElementById('manutencaoUnidade').value,
+        descricao: document.getElementById('manutencaoDescricao').value,
+        valorUnitario: vu, valorTotal: vt,
+        maoObra: comMao ? mao : '-',
+        totalGeral: comMao ? vt + mao : vt
+      };
+      document.getElementById('manutencaoCustoMaoObra').checked = false;
+      document.getElementById('maoObraContainer').style.display = 'none';
+    }
+
+    const dados = DB.get(chave);
+    dados.push(item);
+    DB.set(chave, dados);
+    this.reset();
+    renderAllTabelas();
+  });
+}
+
+// ═══════════════════════════════════════════════
+// MANUTENÇÃO - CÁLCULO AUTOMÁTICO
+// ═══════════════════════════════════════════════
+function calcularValoresManutencao() {
+  const q = parseFloat(document.getElementById('manutencaoQuantidade').value) || 0;
+  const v = parseFloat(document.getElementById('manutencaoValorUnitario').value) || 0;
+  const m = parseFloat(document.getElementById('manutencaoMaoObra').value) || 0;
+  const vt = q * v;
+  document.getElementById('manutencaoValorTotal').value = vt.toFixed(2);
+  if (document.getElementById('manutencaoCustoMaoObra').checked) {
+    document.getElementById('manutencaoTotalComMaoObra').value = (vt + m).toFixed(2);
+  }
+}
+
+// ═══════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════
+let chartInstances = {};
+
+
+// Extrai o tamanho em alqueires do campo local (ex: "7,6 Alqueire" → 7.6)
+function extrairAlqueires(local) {
+  if (!local) return 1;
+  const match = (local + '').replace(',', '.').match(/[\d]+(?:\.[\d]+)?/);
+  const val = match ? parseFloat(match[0]) : 1;
+  return val > 0 ? val : 1;
+}
+
+// Calcula total real de sacas: sacas_por_alqueire × alqueires
+function totalSacasReais(item) {
+  const sacas = parseFloat(item.producao || 0);
+  const alq = extrairAlqueires(item.local);
+  return sacas * alq;
+}
+
+let evolAtual = 'diesel';
+
+function switchEvol(tipo) {
+  evolAtual = tipo;
+  document.querySelectorAll('.dash-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab' + tipo.charAt(0).toUpperCase() + tipo.slice(1))?.classList.add('active');
+  if (tipo === 'manutencao') document.getElementById('tabManut')?.classList.add('active');
+  renderEvolucaoMensal();
+}
+
+function filtrarDados(dados, campoData, campoResp) {
+  const ano = document.getElementById('filtroAno')?.value || '';
+  const mes = document.getElementById('filtroMes')?.value || '';
+  const resp = document.getElementById('filtroResponsavel')?.value || '';
+  return dados.filter(i => {
+    const d = i[campoData] || '';
+    if (ano && !d.startsWith(ano)) return false;
+    if (mes && !(d.slice(5,7) === mes)) return false;
+    if (resp && campoResp && (i[campoResp] || '').toLowerCase() !== resp.toLowerCase()) return false;
+    return true;
+  });
+}
+
+function popularFiltroAnos() {
+  const sel = document.getElementById('filtroAno');
+  if (!sel) return;
+  const anos = new Set();
+  ['diesel','colheita','manutencao','atividades','pulverizacao'].forEach(k => {
+    DB.get(k).forEach(i => {
+      const d = i.data || i['Data:'] || '';
+      if (d) anos.add(d.slice(0,4));
+    });
+  });
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">Todos os anos</option>';
+  [...anos].sort().reverse().forEach(a => {
+    const o = document.createElement('option');
+    o.value = a; o.textContent = a;
+    sel.appendChild(o);
+  });
+  sel.value = cur;
+}
+
+function renderDashboard() {
+  const now = new Date();
+  document.getElementById('dashDate').textContent =
+    now.toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+
+  popularFiltroAnos();
+
+  const dieselAll = DB.get('diesel');
+  const colheitaAll = DB.get('colheita');
+  const manutAll = DB.get('manutencao');
+  const atividadesAll = DB.get('atividades');
+  const pulvAll = DB.get('pulverizacao');
+
+  const diesel = filtrarDados(dieselAll, 'data', 'pessoa');
+  const colheita = filtrarDados(colheitaAll, 'data', 'responsavel');
+  const manutencao = filtrarDados(manutAll, 'data', null);
+  const atividades = filtrarDados(atividadesAll, 'Data:', 'Responsável:');
+  const pulverizacao = filtrarDados(pulvAll, 'data', 'pessoa');
+
+  const totalDieselVal = diesel.reduce((s, i) => s + parseFloat(i.total || 0), 0);
+  const totalLitros = diesel.reduce((s, i) => s + parseFloat(i.litros || 0), 0);
+  const totalColheitaSc = colheita.reduce((s, i) => s + totalSacasReais(i), 0);
+  const totalManutVal = manutencao.reduce((s, i) => s + parseFloat(i.totalGeral || i.valorTotal || 0), 0);
+  const mediaLitro = diesel.length ? (totalDieselVal / totalLitros) : 0;
+  const mediaSaca = colheita.length ? (totalColheitaSc / colheita.length) : 0;
+
+  document.getElementById('dashStats').innerHTML = `
+    <div class="kpi-card kpi-green">
+      <div class="kpi-icon">🌾</div>
+      <div class="kpi-label">Total Colhido</div>
+      <div class="kpi-value">${totalColheitaSc.toLocaleString('pt-BR',{maximumFractionDigits:0})}</div>
+      <div class="kpi-sub">sacas totais · ${colheita.length} área(s)</div>
+    </div>
+    <div class="kpi-card kpi-amber">
+      <div class="kpi-icon">⛽</div>
+      <div class="kpi-label">Gasto com Diesel</div>
+      <div class="kpi-value kpi-mono-sm">${fmtMoney(totalDieselVal)}</div>
+      <div class="kpi-sub">${totalLitros.toLocaleString('pt-BR')} L · ${diesel.length} abast.</div>
+    </div>
+    <div class="kpi-card kpi-red">
+      <div class="kpi-icon">🔧</div>
+      <div class="kpi-label">Custo Manutenção</div>
+      <div class="kpi-value kpi-mono-sm">${fmtMoney(totalManutVal)}</div>
+      <div class="kpi-sub">${manutencao.length} registro(s)</div>
+    </div>
+    <div class="kpi-card kpi-blue">
+      <div class="kpi-icon">📋</div>
+      <div class="kpi-label">Atividades</div>
+      <div class="kpi-value">${atividades.length}</div>
+      <div class="kpi-sub">registros</div>
+    </div>
+    <div class="kpi-card kpi-purple">
+      <div class="kpi-icon">🌿</div>
+      <div class="kpi-label">Pulverizações</div>
+      <div class="kpi-value">${pulverizacao.length}</div>
+      <div class="kpi-sub">aplicações</div>
+    </div>
+    <div class="kpi-card kpi-teal">
+      <div class="kpi-icon">📊</div>
+      <div class="kpi-label">Média p/ Litro</div>
+      <div class="kpi-value kpi-mono-sm">${mediaLitro > 0 ? fmtMoney(mediaLitro) : '—'}</div>
+      <div class="kpi-sub">custo médio diesel</div>
+    </div>`;
+
+  renderAlertas(diesel, colheita, manutencao, atividades);
+  renderEvolucaoMensal();
+  renderCharts();
+  renderMapaTalhoes(colheita);
+}
+
+function renderAlertas(diesel, colheita, manutencao, atividades) {
+  const alertas = [];
+  const now = new Date();
+  const ultimoMes = new Date(now); ultimoMes.setDate(now.getDate() - 30);
+
+  // Sem colheita recente
+  const ultimaColheita = colheita.filter(c => new Date(c.data) >= ultimoMes);
+  if (colheita.length > 0 && ultimaColheita.length === 0) {
+    alertas.push({ tipo: 'warn', icon: '🌾', titulo: 'Sem colheita nos últimos 30 dias', desc: 'Nenhum registro de colheita recente encontrado.' });
+  }
+  // Diesel alto
+  const totalDiesel = diesel.reduce((s, i) => s + parseFloat(i.total || 0), 0);
+  if (totalDiesel > 10000) {
+    alertas.push({ tipo: 'warn', icon: '⛽', titulo: 'Gasto elevado com diesel', desc: `Total de ${fmtMoney(totalDiesel)} no período selecionado.` });
+  }
+  // Manutenção cara
+  const totalManut = manutencao.reduce((s, i) => s + parseFloat(i.totalGeral || i.valorTotal || 0), 0);
+  if (totalManut > 5000) {
+    alertas.push({ tipo: 'crit', icon: '🔧', titulo: 'Alto custo de manutenção', desc: `Total de ${fmtMoney(totalManut)} em manutenções.` });
+  }
+  // Atividades sem biológicos
+  const semBio = atividades.filter(a => !a['Biológicos:'] || a['Biológicos:'].length === 0);
+  if (semBio.length > 0 && semBio.length === atividades.length && atividades.length > 0) {
+    alertas.push({ tipo: 'info', icon: '🌱', titulo: 'Biológicos não registrados', desc: `${atividades.length} atividade(s) sem biológicos cadastrados.` });
+  }
+  // Sem atividades recentes
+  if (atividades.length === 0) {
+    alertas.push({ tipo: 'info', icon: '📋', titulo: 'Nenhuma atividade registrada', desc: 'Cadastre atividades de campo para acompanhar o andamento.' });
+  }
+
+  const panel = document.getElementById('alertsSection');
+  const list = document.getElementById('alertsList');
+  const badge = document.getElementById('alertBadge');
+  const countEl = document.getElementById('alertCount');
+  const headerCount = document.getElementById('alertsCount');
+
+  if (alertas.length === 0) {
+    panel.style.display = 'none';
+    badge.style.display = 'none';
+    return;
+  }
+  panel.style.display = 'block';
+  badge.style.display = 'flex';
+  countEl.textContent = alertas.length;
+  headerCount.textContent = alertas.length + ' alerta(s)';
+  list.innerHTML = alertas.map(a => `
+    <div class="alert-item alert-${a.tipo}">
+      <span class="alert-icon">${a.icon}</span>
+      <div><strong>${a.titulo}</strong><span>${a.desc}</span></div>
+    </div>`).join('');
+}
+
+function renderEvolucaoMensal() {
+  const dados = DB.get(evolAtual === 'colheita' ? 'colheita' : evolAtual === 'manutencao' ? 'manutencao' : 'diesel');
+  const campoVal = evolAtual === 'colheita' ? 'producao' : evolAtual === 'manutencao' ? 'totalGeral' : 'total';
+
+  const meses = {};
+  const mesesNomes = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  dados.forEach(d => {
+    const dt = d.data || '';
+    if (!dt) return;
+    const k = dt.slice(0,7);
+    meses[k] = (meses[k] || 0) + parseFloat(d[campoVal] || d.valorTotal || 0);
+  });
+
+  const keys = Object.keys(meses).sort();
+  const labels = keys.map(k => { const [y,m] = k.split('-'); return mesesNomes[parseInt(m)-1] + '/' + y.slice(2); });
+  const values = keys.map(k => meses[k]);
+
+  const colors = { diesel: '#d97706', colheita: '#3a9e4a', manutencao: '#2563eb' };
+  const color = colors[evolAtual] || '#3a9e4a';
+
+  destroyChart('chartEvolucao');
+  if (keys.length === 0) {
+    const ctx = document.getElementById('chartEvolucao').getContext('2d');
+    ctx.clearRect(0,0,ctx.canvas.width, ctx.canvas.height);
+    return;
+  }
+  chartInstances.chartEvolucao = new Chart(document.getElementById('chartEvolucao'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: evolAtual === 'colheita' ? 'Sacas' : 'R$',
+        data: values,
+        borderColor: color,
+        backgroundColor: color + '22',
+        borderWidth: 2.5,
+        pointBackgroundColor: color,
+        pointRadius: 4,
+        fill: true,
+        tension: 0.35
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { callback: v => evolAtual === 'colheita' ? v + ' sc' : 'R$' + v.toLocaleString('pt-BR'), font: { size: 10 } } },
+        x: { ticks: { font: { size: 10 } } }
+      }
+    }
+  });
+}
+
+function renderMapaTalhoes(colheita) {
+  const el = document.getElementById('mapaTalhoes');
+  if (!el) return;
+  const areaMap = {};
+  colheita.forEach(c => {
+    if (!areaMap[c.area]) areaMap[c.area] = { sacas: 0, count: 0, culturas: new Set() };
+    areaMap[c.area].sacas += parseFloat(c.producao || 0);
+    areaMap[c.area].count++;
+    if (c.cultura) areaMap[c.area].culturas.add(c.cultura);
+  });
+
+  const areas = Object.entries(areaMap);
+  if (areas.length === 0) {
+    el.innerHTML = '<div class="talhao-empty">🗺️ Sem dados de colheita para exibir os talhões.<br>Registre colheitas para ver o mapa.</div>';
+    return;
+  }
+
+  const maxSacas = Math.max(...areas.map(([,v]) => v.sacas), 1);
+  const palette = ['#256030','#2d7a3a','#3a9e4a','#5bba6a','#0d9488','#0284c7','#7c3aed','#b45309'];
+
+  el.innerHTML = '<div class="talhao-map">' + areas.map(([area, v], i) => {
+    const pct = v.sacas / maxSacas;
+    const w = Math.max(80, Math.round(80 + pct * 80));
+    const h = Math.max(70, Math.round(70 + pct * 50));
+    const bg = palette[i % palette.length];
+    const cultStr = [...v.culturas].join(', ') || '—';
+    return `<div class="talhao-block" style="width:${w}px;height:${h}px;background:${bg};" title="${area}: ${v.sacas} sc | ${cultStr}">
+      <span class="t-name">${area}</span>
+      <span class="t-val">${v.sacas.toLocaleString('pt-BR',{maximumFractionDigits:0})} sc</span>
+      <span class="t-sub">${cultStr}</span>
+    </div>`;
+  }).join('') + '</div>';
+}
+
+function destroyChart(id) {
+  if (chartInstances[id]) { chartInstances[id].destroy(); delete chartInstances[id]; }
+}
+
+function renderCharts() {
+  // Colheita por área
+  const colheita = filtrarDados(DB.get('colheita'), 'data', 'responsavel');
+  const areaMap = {};
+  colheita.forEach(c => { areaMap[c.area] = (areaMap[c.area] || 0) + totalSacasReais(c); });
+  destroyChart('chartColheita2');
+  const el2 = document.getElementById('chartColheita2');
+  if (el2) chartInstances.chartColheita2 = new Chart(el2, {
+    type: 'bar',
+    data: { labels: Object.keys(areaMap), datasets: [{ label: 'Sacas', data: Object.values(areaMap), backgroundColor: '#3a9e4a', borderRadius: 6 }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { font: { size: 11 } } }, x: { ticks: { font: { size: 11 } } } } }
+  });
+
+  // Diesel por pessoa
+  const diesel = filtrarDados(DB.get('diesel'), 'data', 'pessoa');
+  const pessoaMap = {};
+  diesel.forEach(d => { pessoaMap[d.pessoa] = (pessoaMap[d.pessoa] || 0) + parseFloat(d.total || 0); });
+  destroyChart('chartDiesel');
+  const elD = document.getElementById('chartDiesel');
+  if (elD) chartInstances.chartDiesel = new Chart(elD, {
+    type: 'bar',
+    data: { labels: Object.keys(pessoaMap), datasets: [{ label: 'R$', data: Object.values(pessoaMap), backgroundColor: '#d97706', borderRadius: 6 }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { callback: v => 'R$ ' + v.toLocaleString('pt-BR'), font: { size: 11 } } }, x: { ticks: { font: { size: 11 } } } } }
+  });
+
+  // Manutenção por máquina
+  const manutencao = filtrarDados(DB.get('manutencao'), 'data', null);
+  const maqMap = {};
+  manutencao.forEach(m => { maqMap[m.maquina] = (maqMap[m.maquina] || 0) + parseFloat(m.totalGeral || m.valorTotal || 0); });
+  destroyChart('chartManutencao');
+  const elM = document.getElementById('chartManutencao');
+  if (elM) chartInstances.chartManutencao = new Chart(elM, {
+    type: 'bar',
+    data: { labels: Object.keys(maqMap), datasets: [{ label: 'R$', data: Object.values(maqMap), backgroundColor: '#2563eb', borderRadius: 6 }] },
+    options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { callback: v => 'R$' + v.toLocaleString('pt-BR'), font: { size: 10 } } }, y: { ticks: { font: { size: 11 } } } } }
+  });
+}
+
+// ═══════════════════════════════════════════════
+// RENDER ALL
+// ═══════════════════════════════════════════════
+function renderAllTabelas() {
+  renderTabela('atividades', 'tabelaAtividades');
+  renderTabela('colheita', 'tabelaColheita');
+  renderTabela('diesel', 'tabelaDiesel');
+  renderTabela('pulverizacao', 'tabelaPulverizacao');
+  renderTabela('manutencao', 'tabelaManutencao');
+}
+
+// ═══════════════════════════════════════════════
+// PDF EXPORT
+// ═══════════════════════════════════════════════
+function exportarTodos() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+  const W = doc.internal.pageSize.getWidth();
+  const H = doc.internal.pageSize.getHeight();
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+  // ── CAPA ──
+  doc.setFillColor(20, 50, 26);
+  doc.rect(0, 0, W, H, 'F');
+  doc.setFillColor(30, 77, 40);
+  doc.roundedRect(14, 14, W - 28, H - 28, 4, 4, 'F');
+
+  // Ícone decorativo (círculo)
+  doc.setFillColor(58, 158, 74);
+  doc.circle(W / 2, 60, 22, 'F');
+  doc.setFillColor(20, 50, 26);
+  doc.circle(W / 2, 60, 15, 'F');
+  doc.setFillColor(90, 186, 106);
+  doc.circle(W / 2, 60, 8, 'F');
+
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(28);
+  doc.text('Sítio Colônia Nova', W / 2, 100, { align: 'center' });
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(14);
+  doc.setTextColor(180, 228, 188);
+  doc.text('Relatório Completo de Gestão Agrícola', W / 2, 112, { align: 'center' });
+
+  doc.setFontSize(10);
+  doc.setTextColor(132, 207, 144);
+  doc.text(dateStr, W / 2, 123, { align: 'center' });
+
+  // Linha separadora
+  doc.setDrawColor(58, 158, 74);
+  doc.setLineWidth(0.5);
+  doc.line(40, 130, W - 40, 130);
+
+  // Dados resumo dashboard
+  const diesel = DB.get('diesel');
+  const colheita = DB.get('colheita');
+  const manutencao = DB.get('manutencao');
+  const atividades = DB.get('atividades');
+  const pulverizacao = DB.get('pulverizacao');
+  const totalDieselVal = diesel.reduce((s, i) => s + parseFloat(i.total || 0), 0);
+  const totalLitros = diesel.reduce((s, i) => s + parseFloat(i.litros || 0), 0);
+  const totalColheitaSc = colheita.reduce((s, i) => s + totalSacasReais(i), 0);
+  const totalManutVal = manutencao.reduce((s, i) => s + parseFloat(i.totalGeral || i.valorTotal || 0), 0);
+
+  const kpis = [
+    { label: 'Total Colhido', value: totalColheitaSc.toLocaleString('pt-BR', {maximumFractionDigits:0}) + ' sc', color: [58, 158, 74] },
+    { label: 'Gasto Diesel', value: 'R$ ' + totalDieselVal.toLocaleString('pt-BR', {minimumFractionDigits:2}), color: [217, 119, 6] },
+    { label: 'Custo Manutenção', value: 'R$ ' + totalManutVal.toLocaleString('pt-BR', {minimumFractionDigits:2}), color: [220, 38, 38] },
+    { label: 'Atividades', value: atividades.length + ' reg.', color: [37, 99, 235] },
+    { label: 'Pulverizações', value: pulverizacao.length + ' reg.', color: [124, 58, 237] },
+    { label: 'Litros Diesel', value: totalLitros.toLocaleString('pt-BR') + ' L', color: [245, 158, 11] },
+  ];
+
+  doc.setFontSize(9);
+  doc.setTextColor(180, 228, 188);
+  doc.text('RESUMO EXECUTIVO', W / 2, 142, { align: 'center' });
+
+  const kpiW = (W - 60) / 3;
+  kpis.forEach((k, idx) => {
+    const col = idx % 3;
+    const row = Math.floor(idx / 3);
+    const x = 30 + col * kpiW;
+    const y = 148 + row * 22;
+    doc.setFillColor(...k.color);
+    doc.roundedRect(x, y, kpiW - 6, 18, 2, 2, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(255, 255, 255);
+    doc.text(k.value, x + (kpiW - 6) / 2, y + 8, { align: 'center' });
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7);
+    doc.setTextColor(220, 240, 222);
+    doc.text(k.label.toUpperCase(), x + (kpiW - 6) / 2, y + 14, { align: 'center' });
+  });
+
+  doc.setTextColor(90, 140, 100);
+  doc.setFontSize(8);
+  doc.text('Sistema de Gestão Agrícola © ' + now.getFullYear(), W / 2, H - 10, { align: 'center' });
+
+  // ── PÁGINAS DE DADOS ──
+  const secoes = [
+    { id: 'tabelaAtividades', titulo: 'Atividades de Campo', icon: '📋' },
+    { id: 'tabelaColheita', titulo: 'Registro de Colheita', icon: '🌾' },
+    { id: 'tabelaDiesel', titulo: 'Abastecimento de Diesel', icon: '⛽' },
+    { id: 'tabelaPulverizacao', titulo: 'Pulverização', icon: '🌿' },
+    { id: 'tabelaManutencao', titulo: 'Manutenção de Máquinas', icon: '🔧' }
+  ];
+
+  secoes.forEach(({ id, titulo }) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const rows = [...el.querySelectorAll('tbody tr')].filter(r => r.style.display !== 'none');
+    if (rows.length === 0) return;
+    const headers = [...el.querySelectorAll('thead th')].map(th => th.textContent.trim()).filter(t => t !== 'Ações');
+    const body = rows.map(tr => [...tr.cells].slice(0, -1).map(td => td.textContent.trim()));
+
+    doc.addPage();
+
+    // Cabeçalho da página
+    doc.setFillColor(20, 50, 26);
+    doc.rect(0, 0, W, 22, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(13);
+    doc.setTextColor(255, 255, 255);
+    doc.text(titulo, 14, 14);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.setTextColor(132, 207, 144);
+    doc.text('Sítio Colônia Nova  ·  ' + dateStr, W - 14, 14, { align: 'right' });
+
+    // Linha verde decorativa
+    doc.setFillColor(58, 158, 74);
+    doc.rect(0, 22, W, 2, 'F');
+
+    // Totais por seção
+    let resumoY = 30;
+    if (id === 'tabelaColheita') {
+      const total = colheita.reduce((s, i) => s + totalSacasReais(i), 0);
+      doc.setFillColor(242, 251, 243);
+      doc.roundedRect(14, resumoY, W - 28, 12, 2, 2, 'F');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(30, 77, 40);
+      doc.text('Total Colhido: ' + total.toLocaleString('pt-BR', {maximumFractionDigits:0}) + ' sacas  |  Registros: ' + colheita.length, 20, resumoY + 8);
+      resumoY += 16;
+    } else if (id === 'tabelaDiesel') {
+      const total = diesel.reduce((s, i) => s + parseFloat(i.total || 0), 0);
+      const litros = diesel.reduce((s, i) => s + parseFloat(i.litros || 0), 0);
+      doc.setFillColor(255, 251, 235);
+      doc.roundedRect(14, resumoY, W - 28, 12, 2, 2, 'F');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(146, 64, 14);
+      doc.text('Total Gasto: R$ ' + total.toLocaleString('pt-BR', {minimumFractionDigits:2}) + '  |  Total Litros: ' + litros.toLocaleString('pt-BR') + ' L  |  Registros: ' + diesel.length, 20, resumoY + 8);
+      resumoY += 16;
+    } else if (id === 'tabelaManutencao') {
+      const total = manutencao.reduce((s, i) => s + parseFloat(i.totalGeral || i.valorTotal || 0), 0);
+      doc.setFillColor(254, 226, 226);
+      doc.roundedRect(14, resumoY, W - 28, 12, 2, 2, 'F');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(153, 27, 27);
+      doc.text('Total Geral: R$ ' + total.toLocaleString('pt-BR', {minimumFractionDigits:2}) + '  |  Registros: ' + manutencao.length, 20, resumoY + 8);
+      resumoY += 16;
+    }
+
+    doc.autoTable({
+      head: [headers], body,
+      startY: resumoY,
+      theme: 'striped',
+      styles: { fontSize: 8, cellPadding: 3, font: 'helvetica', textColor: [38, 38, 38] },
+      headStyles: { fillColor: [20, 50, 26], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 8 },
+      alternateRowStyles: { fillColor: [242, 251, 243] },
+      columnStyles: {},
+      didDrawPage: (data) => {
+        // Rodapé
+        const pageNum = doc.internal.getCurrentPageInfo().pageNumber;
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7);
+        doc.setTextColor(150, 150, 150);
+        doc.text('Página ' + pageNum, W - 14, H - 6, { align: 'right' });
+        doc.text('Sítio Colônia Nova — Relatório Gerado em ' + now.toLocaleDateString('pt-BR'), 14, H - 6);
+        doc.setDrawColor(220, 220, 220);
+        doc.setLineWidth(0.3);
+        doc.line(14, H - 9, W - 14, H - 9);
+      }
+    });
+  });
+
+  doc.save('relatorio_fazenda_' + now.toISOString().slice(0,10) + '.pdf');
+}
+
+function exportarManutencoes() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'landscape' });
+  doc.setFontSize(18); doc.setFont('helvetica','bold');
+  doc.text('Relatório de Manutenções — Sítio Colônia Nova', 14, 16);
+  doc.setFontSize(10); doc.setFont('helvetica','normal');
+  doc.text('Gerado em ' + new Date().toLocaleDateString('pt-BR'), 14, 22);
+
+  const el = document.getElementById('tabelaManutencao');
+  const headers = [...el.querySelectorAll('thead th')].map(th => th.textContent).filter(t => t !== 'Ações');
+  const body = [...el.querySelectorAll('tbody tr')].map(tr => [...tr.cells].slice(0,-1).map(td => td.textContent));
+
+  doc.autoTable({
+    head: [headers], body, startY: 28, theme: 'striped',
+    styles: { fontSize: 8, cellPadding: 2 },
+    headStyles: { fillColor: [30, 77, 40] },
+    alternateRowStyles: { fillColor: [242, 251, 243] }
+  });
+
+  const dados = DB.get('manutencao');
+  const totalGeral = dados.reduce((s, i) => s + parseFloat(i.totalGeral || i.valorTotal || 0), 0);
+  const y = doc.lastAutoTable.finalY + 8;
+  doc.setFontSize(11); doc.setFont('helvetica','bold');
+  doc.text(`Total geral: R$ ${totalGeral.toLocaleString('pt-BR', {minimumFractionDigits:2})}`, 14, y);
+  doc.save('manutencoes.pdf');
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  // Manutenção - eventos de cálculo
+  document.getElementById('manutencaoCustoMaoObra').addEventListener('change', function() {
+    document.getElementById('maoObraContainer').style.display = this.checked ? 'block' : 'none';
+  });
+  document.getElementById('manutencaoQuantidade').addEventListener('input', calcularValoresManutencao);
+  document.getElementById('manutencaoValorUnitario').addEventListener('input', calcularValoresManutencao);
+  document.getElementById('manutencaoMaoObra').addEventListener('input', calcularValoresManutencao);
+
+  renderAllTabelas();
+  renderDashboard();
+});
+</script>
+
+
+<script>
+(function(){
+  // Substitui manifest link por blob URL
+  var mData='{
+  "name": "Sítio Colônia Nova — Gestão",
+  "short_name": "Colônia Nova",
+  "description": "Sistema de Gestão Agrícola",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#14321a",
+  "theme_color": "#14321a",
+  "orientation": "any",
+  "lang": "pt-BR",
+  "icons": [
+    {"src":"icon192","sizes":"192x192","type":"image/png","purpose":"any maskable"},
+    {"src":"icon512","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  ]
+}'.replace('icon192','data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAE7ElEQVR4nO3UQW4cRxAFUR7CKy209lpLHkGAr+iz2gYBamCKw5nuqo78mQHEAbryP/TLHz++mR3uBf8Ci05AX/T690/8Gyo3F9C/MtaGvwhpCqDlXCT1VmdACJppmLoBwqFMw9QEEG5irKRsQLgAJaUCwieXUSogfGYZRQLCd1VSKiB8SBmlAsLHqxO+RR4gfLNq4YvEAMKnqhy+TmlA+Dwp4UtVBISvkhW+VyFA+Bi54dvxgPAN0psLCD99p8YBwi/er0GA8Ft3rT8g/MQTagsIv+ycGgLCbzqtVoDwa86sCSD8jpOLB4Rf0IIB4beztyIB4Vez28IA4feyj8UAwi9lnxUACL+R3a80IPw69khFAeF3sccrBwi/iD1bIUD4LexYArJTlQCEX8HOBAPC32/nwwDhL7dVCchOBQDC32xruxQQ/lrbkYCO9/2vP58N/+blXQQIf+eSDoiZ4Gk7IPyFJ1vupp8kATFu2kjaCAh/WwqddEYCKkEnl9EWQPirQumEMloMCH9POp1ERuMA4TKaGVoGCH9JJzpZjEYAwh00NrQAEP6GxnoaGMoGhG8/wVBPQPjkcxidAoR//Rw9oYbyAOEbDzR0EBD+3QP1xBkSUMXwOy8AhH/xWD1ZhmIA4YtqKBgQvqWGngOEf6t6UgwJqHr4/bMB4ftVCF/hOUD4V6onyJCAMsK3yAOEb1YtfBEBZYcv8hAg/PvUk2VIQEnhu2QAwneqHL6OgLLD17kHCP8y9cQZElBe+EYCyg7fqC4gfJuU8KUElB2+lICyw5f6DSD8m/BVssL3ElB2+F4Cyg7fS0DZ4XsJKDt8r1qA8D0SE5CABCQgAQkoNAEJSEACEpCAQhOQgLoAYj9FQImA3gz5BwoO1yOg7AQkIAEJSEACCk1AAhKQgAQkoNAEpKFUPQKKD99LQNnhewkoO3wvAWWH7/V/QBoKCl/q3YyAIsOXElB2+FJFAWkoQo+AssM3ElB2+EafAtJQ/fB1bvUIKC98nQBAGqqsR0DB4bt8DUhDZcMX+ahHQEnhi4QB0lBBPQJKDd/iCUAaqha+wmd6AgBpCL+/gLLD738EkIaKhF/+vp4YQDMN4TdvBWiaIfzaZwFpSD1f6hFQ0fA7rwGkIfXc1xMJqLch/LaLAWlIPfd5pAJqxgi/5FBAPQzhN9wLSEPqaQ4o1xB+t4sARRjKYoTfaomeboBSDOFXAgAFGarMCL/MWj3PAcoyVI0Rfo0depoDKsIIv0AhQKGGKEb4q3frGQToSkn4G0sDamDodY8k/EVLehbDEUBtDN02VsxtByQIyH51HSAN9esYg+OANNSpwwYEZP/FANJQj84AOAtIQ+mdXH8BIA3ldn56AY2uCiANJbZk92WANJTVqtFXAtJQSgsXXwxIQ/VbO/d6QBqq3PKttwDSUM12DL0LkIaqtWnljYA0VKd9E+8FpKEKbd13OyANNdZzESANddVzHSANtdRzKSAN9dNzNSANNdMDAJJRGzokIA310EMC0lADPTAgGUXTqQJIQ7l6qgCSUSKdcoA0FKenHCAZBdGpC0hGEXSqA9JQfT3VAcmoMp0YQGMZ4TdvBWiOJPzCzQE1ZoRfdRCgZozwSw4FlC4Jv9v5mgB6DzcxxM173QDdhkPpiua2zoBuE82mpgD6mFyWNBfQg42V8WACslP9A1xixUNJIl6oAAAAAElFTkSuQmCC').replace('icon512','data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAE7ElEQVR4nO3UQW4cRxAFUR7CKy209lpLHkGAr+iz2gYBamCKw5nuqo78mQHEAbryP/TLHz++mR3uBf8Ci05AX/T690/8Gyo3F9C/MtaGvwhpCqDlXCT1VmdACJppmLoBwqFMw9QEEG5irKRsQLgAJaUCwieXUSogfGYZRQLCd1VSKiB8SBmlAsLHqxO+RR4gfLNq4YvEAMKnqhy+TmlA+Dwp4UtVBISvkhW+VyFA+Bi54dvxgPAN0psLCD99p8YBwi/er0GA8Ft3rT8g/MQTagsIv+ycGgLCbzqtVoDwa86sCSD8jpOLB4Rf0IIB4beztyIB4Vez28IA4feyj8UAwi9lnxUACL+R3a80IPw69khFAeF3sccrBwi/iD1bIUD4LexYArJTlQCEX8HOBAPC32/nwwDhL7dVCchOBQDC32xruxQQ/lrbkYCO9/2vP58N/+blXQQIf+eSDoiZ4Gk7IPyFJ1vupp8kATFu2kjaCAh/WwqddEYCKkEnl9EWQPirQumEMloMCH9POp1ERuMA4TKaGVoGCH9JJzpZjEYAwh00NrQAEP6GxnoaGMoGhG8/wVBPQPjkcxidAoR//Rw9oYbyAOEbDzR0EBD+3QP1xBkSUMXwOy8AhH/xWD1ZhmIA4YtqKBgQvqWGngOEf6t6UgwJqHr4/bMB4ftVCF/hOUD4V6onyJCAMsK3yAOEb1YtfBEBZYcv8hAg/PvUk2VIQEnhu2QAwneqHL6OgLLD17kHCP8y9cQZElBe+EYCyg7fqC4gfJuU8KUElB2+lICyw5f6DSD8m/BVssL3ElB2+F4Cyg7fS0DZ4XsJKDt8r1qA8D0SE5CABCQgAQkoNAEJSEACEpCAQhOQgLoAYj9FQImA3gz5BwoO1yOg7AQkIAEJSEACCk1AAhKQgAQkoNAEpKFUPQKKD99LQNnhewkoO3wvAWWH7/V/QBoKCl/q3YyAIsOXElB2+FJFAWkoQo+AssM3ElB2+EafAtJQ/fB1bvUIKC98nQBAGqqsR0DB4bt8DUhDZcMX+ahHQEnhi4QB0lBBPQJKDd/iCUAaqha+wmd6AgBpCL+/gLLD738EkIaKhF/+vp4YQDMN4TdvBWiaIfzaZwFpSD1f6hFQ0fA7rwGkIfXc1xMJqLch/LaLAWlIPfd5pAJqxgi/5FBAPQzhN9wLSEPqaQ4o1xB+t4sARRjKYoTfaomeboBSDOFXAgAFGarMCL/MWj3PAcoyVI0Rfo0depoDKsIIv0AhQKGGKEb4q3frGQToSkn4G0sDamDodY8k/EVLehbDEUBtDN02VsxtByQIyH51HSAN9esYg+OANNSpwwYEZP/FANJQj84AOAtIQ+mdXH8BIA3ldn56AY2uCiANJbZk92WANJTVqtFXAtJQSgsXXwxIQ/VbO/d6QBqq3PKttwDSUM12DL0LkIaqtWnljYA0VKd9E+8FpKEKbd13OyANNdZzESANddVzHSANtdRzKSAN9dNzNSANNdMDAJJRGzokIA310EMC0lADPTAgGUXTqQJIQ7l6qgCSUSKdcoA0FKenHCAZBdGpC0hGEXSqA9JQfT3VAcmoMp0YQGMZ4TdvBWiOJPzCzQE1ZoRfdRCgZozwSw4FlC4Jv9v5mgB6DzcxxM173QDdhkPpiua2zoBuE82mpgD6mFyWNBfQg42V8WACslP9A1xixUNJIl6oAAAAAElFTkSuQmCC');
+  var mBlob=new Blob([mData],{type:'application/json'});
+  var mURL=URL.createObjectURL(mBlob);
+  var mLink=document.querySelector('link[rel="manifest"]');
+  if(mLink)mLink.href=mURL;
+  // Apple icon
+  var aLink=document.querySelector('link[rel="apple-touch-icon"]');
+  if(aLink)aLink.href='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAE7ElEQVR4nO3UQW4cRxAFUR7CKy209lpLHkGAr+iz2gYBamCKw5nuqo78mQHEAbryP/TLHz++mR3uBf8Ci05AX/T690/8Gyo3F9C/MtaGvwhpCqDlXCT1VmdACJppmLoBwqFMw9QEEG5irKRsQLgAJaUCwieXUSogfGYZRQLCd1VSKiB8SBmlAsLHqxO+RR4gfLNq4YvEAMKnqhy+TmlA+Dwp4UtVBISvkhW+VyFA+Bi54dvxgPAN0psLCD99p8YBwi/er0GA8Ft3rT8g/MQTagsIv+ycGgLCbzqtVoDwa86sCSD8jpOLB4Rf0IIB4beztyIB4Vez28IA4feyj8UAwi9lnxUACL+R3a80IPw69khFAeF3sccrBwi/iD1bIUD4LexYArJTlQCEX8HOBAPC32/nwwDhL7dVCchOBQDC32xruxQQ/lrbkYCO9/2vP58N/+blXQQIf+eSDoiZ4Gk7IPyFJ1vupp8kATFu2kjaCAh/WwqddEYCKkEnl9EWQPirQumEMloMCH9POp1ERuMA4TKaGVoGCH9JJzpZjEYAwh00NrQAEP6GxnoaGMoGhG8/wVBPQPjkcxidAoR//Rw9oYbyAOEbDzR0EBD+3QP1xBkSUMXwOy8AhH/xWD1ZhmIA4YtqKBgQvqWGngOEf6t6UgwJqHr4/bMB4ftVCF/hOUD4V6onyJCAMsK3yAOEb1YtfBEBZYcv8hAg/PvUk2VIQEnhu2QAwneqHL6OgLLD17kHCP8y9cQZElBe+EYCyg7fqC4gfJuU8KUElB2+lICyw5f6DSD8m/BVssL3ElB2+F4Cyg7fS0DZ4XsJKDt8r1qA8D0SE5CABCQgAQkoNAEJSEACEpCAQhOQgLoAYj9FQImA3gz5BwoO1yOg7AQkIAEJSEACCk1AAhKQgAQkoNAEpKFUPQKKD99LQNnhewkoO3wvAWWH7/V/QBoKCl/q3YyAIsOXElB2+FJFAWkoQo+AssM3ElB2+EafAtJQ/fB1bvUIKC98nQBAGqqsR0DB4bt8DUhDZcMX+ahHQEnhi4QB0lBBPQJKDd/iCUAaqha+wmd6AgBpCL+/gLLD738EkIaKhF/+vp4YQDMN4TdvBWiaIfzaZwFpSD1f6hFQ0fA7rwGkIfXc1xMJqLch/LaLAWlIPfd5pAJqxgi/5FBAPQzhN9wLSEPqaQ4o1xB+t4sARRjKYoTfaomeboBSDOFXAgAFGarMCL/MWj3PAcoyVI0Rfo0depoDKsIIv0AhQKGGKEb4q3frGQToSkn4G0sDamDodY8k/EVLehbDEUBtDN02VsxtByQIyH51HSAN9esYg+OANNSpwwYEZP/FANJQj84AOAtIQ+mdXH8BIA3ldn56AY2uCiANJbZk92WANJTVqtFXAtJQSgsXXwxIQ/VbO/d6QBqq3PKttwDSUM12DL0LkIaqtWnljYA0VKd9E+8FpKEKbd13OyANNdZzESANddVzHSANtdRzKSAN9dNzNSANNdMDAJJRGzokIA310EMC0lADPTAgGUXTqQJIQ7l6qgCSUSKdcoA0FKenHCAZBdGpC0hGEXSqA9JQfT3VAcmoMp0YQGMZ4TdvBWiOJPzCzQE1ZoRfdRCgZozwSw4FlC4Jv9v5mgB6DzcxxM173QDdhkPpiua2zoBuE82mpgD6mFyWNBfQg42V8WACslP9A1xixUNJIl6oAAAAAElFTkSuQmCC';
+  // SW via blob
+  if('serviceWorker' in navigator){
+    var swCode="
+const CACHE='colonia-v2';
+self.addEventListener('install',e=>{
+  e.waitUntil(caches.open(CACHE).then(c=>c.add('./').catch(()=>{})).then(()=>self.skipWaiting()));
+});
+self.addEventListener('activate',e=>{
+  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
+});
+self.addEventListener('fetch',e=>{
+  if(e.request.method!=='GET')return;
+  e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{
+    if(res&&res.status===200){const c=res.clone();caches.open(CACHE).then(ca=>ca.put(e.request,c));}
+    return res;
+  }).catch(()=>caches.match('./'))));
+});
+";
+    var swBlob=new Blob([swCode],{type:'application/javascript'});
+    navigator.serviceWorker.register(URL.createObjectURL(swBlob),{scope:'./'})
+      .then(function(r){console.log('✅ SW registrado');console.log(r);})
+      .catch(function(e){console.warn('SW falhou:',e);});
+  }
+  // Install prompt
+  var dPrompt=null;
+  window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault();dPrompt=e;
+    var btn=document.getElementById('pwa-install-btn');
+    if(btn)btn.style.display='flex';
+  });
+  window.addEventListener('appinstalled',function(){
+    var btn=document.getElementById('pwa-install-btn');
+    if(btn)btn.style.display='none';
+    dPrompt=null;
+  });
+  window.instalarPWA=function(){
+    if(!dPrompt)return;
+    dPrompt.prompt();
+    dPrompt.userChoice.then(function(){dPrompt=null;});
+  };
+})();
+</script>
+
+</body>
+</html>
